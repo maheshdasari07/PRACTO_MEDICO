@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  bookings  Booking[]
+  createdAt DateTime @default(now())
+}
+
+model Doctor {
+  id          Int      @id @default(autoincrement())
+  name        String
+  speciality  String
+  experience  String
+  clinic      String
+  location    String
+  fee         Int
+  ratingPercent Int
+  reviews     Int
+  avatar      String?
+  availableToday Boolean @default(false)
+  bookings    Booking[]
+}
+
+model Booking {
+  id        Int      @id @default(autoincrement())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    Int
+  doctor    Doctor   @relation(fields: [doctorId], references: [id])
+  doctorId  Int
+  status    String   @default("CONFIRMED")
+  time      DateTime
+  createdAt DateTime @default(now())
+}
